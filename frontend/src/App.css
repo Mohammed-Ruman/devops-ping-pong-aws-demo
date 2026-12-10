@@ -1,0 +1,644 @@
+:root {
+  --bg: #0a0f1f;
+  --bg-glow: #18234a;
+  --text: #eef2ff;
+  --muted: #9aa6c8;
+  --ball: #ff8a1f;
+  --ball-light: #ffc27a;
+  --table: #1d5fc2;
+  --table-edge: #154a99;
+  --line: #f4f7ff;
+  --ping: #ff4d5e;
+  --pong: #2ee6a6;
+  --card: rgba(255, 255, 255, 0.05);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(1200px 600px at 50% -10%, var(--bg-glow), var(--bg) 70%);
+  color: var(--text);
+  font-family: var(--body);
+}
+
+.page {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 40px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ball);
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 8vw, 4.6rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.hero-arrow {
+  color: var(--ball);
+}
+
+.subtitle {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+/* ---------- Scoreboard ---------- */
+
+.scoreboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 12px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+}
+
+.score-value {
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 7vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  animation: pop 450ms ease-out;
+}
+
+.score:first-child .score-value {
+  color: var(--ping);
+}
+
+.score:last-child .score-value {
+  color: var(--pong);
+}
+
+.score-label {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Court (side view) ---------- */
+
+.court {
+  --ball-size: 56px;
+  --table-top: 104px;   /* table surface, from the floor */
+  --rest: 150px;        /* ball centre when held at a paddle */
+  --arc: -110px;        /* highest point of the arc */
+  --bounce: calc(var(--rest) - var(--table-top) - var(--ball-size) / 2);
+  --x-left: 13%;
+  --x-right: 87%;
+
+  position: relative;
+  height: 320px;
+  overflow: hidden;
+  border-radius: 24px;
+  background:
+    linear-gradient(to top, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+  border: 1px solid var(--card-border);
+}
+
+.court-label {
+  position: absolute;
+  top: 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.court-label small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.court-label--left {
+  left: 20px;
+}
+
+.court-label--right {
+  right: 20px;
+  text-align: right;
+}
+
+.table {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: calc(var(--table-top) - 14px);
+  height: 14px;
+  border-radius: 3px;
+  background: var(--table);
+  border-top: 3px solid var(--line);
+  box-shadow: 0 6px 0 var(--table-edge);
+}
+
+/* legs */
+.table::before,
+.table::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  width: 10px;
+  height: calc(var(--table-top) - 28px);
+  background: #3a4366;
+  border-radius: 2px;
+}
+
+.table::before {
+  left: 12%;
+}
+
+.table::after {
+  right: 12%;
+}
+
+.net {
+  position: absolute;
+  left: 50%;
+  bottom: 11px;
+  width: 6px;
+  height: 46px;
+  transform: translateX(-50%);
+  border-radius: 2px 2px 0 0;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.85) 0 2px, rgba(255, 255, 255, 0.25) 2px 6px);
+  border-top: 3px solid var(--line);
+}
+
+/* paddles: a round head with a handle below */
+.paddle {
+  position: absolute;
+  bottom: calc(var(--rest) - 38px);
+  width: 64px;
+  height: 76px;
+  border-radius: 50% 50% 46% 46%;
+  transform-origin: 50% 100%;
+}
+
+.paddle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 70px;
+  width: 16px;
+  height: 46px;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  background: #b98a52;
+}
+
+.paddle--left {
+  left: 2%;
+  background: radial-gradient(circle at 35% 30%, #ff7b88, var(--ping));
+  transform: rotate(-14deg);
+}
+
+.paddle--right {
+  right: 2%;
+  background: radial-gradient(circle at 35% 30%, #6af5c4, #18b981);
+  transform: rotate(14deg);
+}
+
+.paddle--left.paddle--hit {
+  animation: swing-left 320ms ease-out;
+}
+
+.paddle--right.paddle--hit {
+  animation: swing-right 320ms ease-out;
+}
+
+@keyframes swing-left {
+  0% { transform: rotate(-14deg); }
+  35% { transform: rotate(18deg); }
+  100% { transform: rotate(-14deg); }
+}
+
+@keyframes swing-right {
+  0% { transform: rotate(14deg); }
+  35% { transform: rotate(-18deg); }
+  100% { transform: rotate(14deg); }
+}
+
+.hit-text {
+  position: absolute;
+  bottom: calc(var(--rest) + 50px);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  animation: hit-text 700ms ease-out forwards;
+}
+
+.hit-text--left {
+  left: 9%;
+  color: var(--ping);
+}
+
+.hit-text--right {
+  right: 9%;
+  color: var(--pong);
+}
+
+@keyframes hit-text {
+  0% { opacity: 0; transform: translateY(8px) scale(0.8); }
+  25% { opacity: 1; transform: translateY(0) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-18px) scale(1); }
+}
+
+/* ball: the track moves sideways, the ball inside draws the arc */
+.ball-track {
+  position: absolute;
+  bottom: var(--rest);
+  left: var(--x-left);
+  width: 0;
+  height: 0;
+}
+
+.ball {
+  position: absolute;
+  width: var(--ball-size);
+  height: var(--ball-size);
+  left: calc(var(--ball-size) / -2);
+  bottom: calc(var(--ball-size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fff3e0, var(--ball-light) 22%, var(--ball) 60%, #d9650a);
+  box-shadow: 0 0 28px rgba(255, 138, 31, 0.55);
+}
+
+.ball-shadow {
+  position: absolute;
+  left: calc(var(--ball-size) * -0.4);
+  bottom: calc(var(--table-top) - var(--rest) - 4px);
+  width: calc(var(--ball-size) * 0.8);
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  filter: blur(2px);
+}
+
+.ball-track--waiting {
+  left: var(--x-right);
+}
+
+.ball-track--waiting .ball {
+  animation: bob 600ms ease-in-out infinite alternate;
+}
+
+.ball-track--serving {
+  animation: travel-right 750ms linear forwards;
+}
+
+.ball-track--returning {
+  left: var(--x-right);
+  animation: travel-left 750ms linear forwards;
+}
+
+/* Two names for the same arc: a browser only restarts an animation whose name changes,
+   and serving can switch straight to returning. */
+.ball-track--serving .ball {
+  animation: arc-out 750ms forwards;
+}
+
+.ball-track--returning .ball {
+  animation: arc-back 750ms forwards;
+}
+
+.ball-track--serving .ball-shadow {
+  animation: shadow-out 750ms forwards;
+}
+
+.ball-track--returning .ball-shadow {
+  animation: shadow-back 750ms forwards;
+}
+
+.ball-track--missed {
+  left: var(--x-right);
+  animation: miss-travel 800ms ease-in forwards;
+}
+
+.ball-track--missed .ball {
+  animation: miss-fall 800ms ease-in forwards;
+}
+
+.ball-track--missed .ball-shadow {
+  opacity: 0;
+}
+
+@keyframes travel-right {
+  from { left: var(--x-left); }
+  to { left: var(--x-right); }
+}
+
+@keyframes travel-left {
+  from { left: var(--x-right); }
+  to { left: var(--x-left); }
+}
+
+/* over the net, one bounce on the far half, up to the paddle */
+@keyframes arc-out {
+  0% { transform: translateY(0); animation-timing-function: ease-out; }
+  40% { transform: translateY(var(--arc)); animation-timing-function: ease-in; }
+  72% { transform: translateY(var(--bounce)) scale(1.08, 0.9); animation-timing-function: ease-out; }
+  100% { transform: translateY(0); }
+}
+
+@keyframes arc-back {
+  0% { transform: translateY(0); animation-timing-function: ease-out; }
+  40% { transform: translateY(var(--arc)); animation-timing-function: ease-in; }
+  72% { transform: translateY(var(--bounce)) scale(1.08, 0.9); animation-timing-function: ease-out; }
+  100% { transform: translateY(0); }
+}
+
+@keyframes shadow-back {
+  0% { transform: scale(1); opacity: 0.8; }
+  40% { transform: scale(0.45); opacity: 0.3; }
+  72% { transform: scale(1.1); opacity: 0.9; }
+  100% { transform: scale(1); opacity: 0.8; }
+}
+
+@keyframes shadow-out {
+  0% { transform: scale(1); opacity: 0.8; }
+  40% { transform: scale(0.45); opacity: 0.3; }
+  72% { transform: scale(1.1); opacity: 0.9; }
+  100% { transform: scale(1); opacity: 0.8; }
+}
+
+@keyframes bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-12px); }
+}
+
+@keyframes miss-travel {
+  from { left: var(--x-right); }
+  to { left: 104%; }
+}
+
+@keyframes miss-fall {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(200px); opacity: 0; }
+}
+
+/* ---------- Banner ---------- */
+
+.banner {
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+}
+
+.banner-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.banner-text {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.banner--pending .banner-title {
+  color: var(--ball);
+}
+
+.banner--pong {
+  border-color: rgba(46, 230, 166, 0.45);
+  background: rgba(46, 230, 166, 0.08);
+  animation: banner-in 300ms ease-out;
+}
+
+.banner--pong .banner-title {
+  color: var(--pong);
+}
+
+.banner--miss {
+  border-color: rgba(255, 77, 94, 0.45);
+  background: rgba(255, 77, 94, 0.08);
+  animation: shake 350ms ease-in-out;
+}
+
+.banner--miss .banner-title {
+  color: var(--ping);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--card-border);
+}
+
+.chips strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@keyframes banner-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* ---------- Button ---------- */
+
+.actions {
+  display: flex;
+  justify-content: center;
+}
+
+.ping-button {
+  min-width: 260px;
+  padding: 18px 36px;
+  border: none;
+  border-radius: 999px;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #1b0d00;
+  background: linear-gradient(135deg, var(--ball-light), var(--ball));
+  box-shadow: 0 10px 30px rgba(255, 138, 31, 0.35);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+}
+
+.ping-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(255, 138, 31, 0.45);
+}
+
+.ping-button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.ping-button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 4px;
+}
+
+.ping-button:disabled {
+  cursor: progress;
+  opacity: 0.55;
+  font-size: 1rem;
+}
+
+/* ---------- Footer ---------- */
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.stack-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  border: 1px solid var(--card-border);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 600px) {
+  .page {
+    padding-top: 28px;
+    gap: 20px;
+  }
+
+  .court {
+    --ball-size: 38px;
+    --table-top: 78px;
+    --rest: 112px;
+    --arc: -72px;
+    height: 240px;
+  }
+
+  .paddle {
+    width: 44px;
+    height: 52px;
+    bottom: calc(var(--rest) - 26px);
+  }
+
+  .paddle::after {
+    top: 48px;
+    width: 12px;
+    height: 32px;
+  }
+
+  .net {
+    height: 32px;
+  }
+
+  .ping-button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* ---------- Reduced motion: the ball fades across instead of flying ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ball-track--serving,
+  .ball-track--returning,
+  .ball-track--missed {
+    animation-duration: 150ms;
+    animation-timing-function: steps(1, end);
+  }
+
+  .ball-track .ball,
+  .ball-track .ball-shadow,
+  .paddle--hit,
+  .hit-text,
+  .score-value,
+  .banner--pong,
+  .banner--miss {
+    animation: none !important;
+  }
+
+  .hit-text {
+    opacity: 0;
+  }
+}

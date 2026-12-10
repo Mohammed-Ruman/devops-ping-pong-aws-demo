@@ -1,0 +1,61 @@
+# Whole application on one machine: PostgreSQL, two backend instances, Nginx serving the page.
+# Usage: copy .env.example to .env, then `docker compose up --build`, open http://localhost:8000
+
+x-backend: &backend
+  build: ./backend
+  image: ping-pong-backend:local
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+x-backend-env: &backend-env
+  DB_URL: jdbc:postgresql://postgres:5432/pingpong
+  DB_USERNAME: ${DB_USERNAME:-pingpong}
+  DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env (see .env.example)}
+  CORS_ALLOWED_ORIGINS: ""
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pingpong
+      POSTGRES_USER: ${DB_USERNAME:-pingpong}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env (see .env.example)}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # exposed so the backend can also run outside Docker during development
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d pingpong"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend-1:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      INSTANCE_ID: backend-1
+
+  backend-2:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      INSTANCE_ID: backend-2
+
+  web:
+    build: ./frontend
+    image: ping-pong-web:local
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    depends_on:
+      backend-1:
+        condition: service_healthy
+      backend-2:
+        condition: service_healthy
+
+volumes:
+  pgdata:
