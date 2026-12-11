@@ -13,7 +13,7 @@
 
     <groupId>com.pingpong</groupId>
     <artifactId>ping-pong-backend</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <name>ping-pong-backend</name>
     <description>Ping Pong AWS deployment demo - REST API with a persistent counter</description>
 
