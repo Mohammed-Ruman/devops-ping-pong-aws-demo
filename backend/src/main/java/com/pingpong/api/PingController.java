@@ -11,6 +11,10 @@ import com.pingpong.counter.Counter;
 import com.pingpong.counter.CounterService;
 import com.pingpong.instance.InstanceInfo;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Ping", description = "The persistent ping counter")
 @RestController
 @RequestMapping("/api")
 public class PingController {
@@ -23,11 +27,13 @@ public class PingController {
         this.instance = instance;
     }
 
+    @Operation(summary = "Send a ping", description = "Adds one to both totals and answers PONG.")
     @PostMapping("/ping")
     public PingResponse ping() {
         return toResponse("PONG", counterService.ping());
     }
 
+    @Operation(summary = "Read the totals", description = "Changes nothing; the message field is left out.")
     @GetMapping("/stats")
     public PingResponse stats() {
         return toResponse(null, counterService.stats());

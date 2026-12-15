@@ -24,7 +24,8 @@ Locally, `docker compose` reproduces the same shape: Nginx stands in for CloudFr
 | Backend | Java 21, Spring Boot 3.3, JDBC, Flyway, Actuator |
 | Database | PostgreSQL 16 (RDS on AWS) |
 | Packaging | Docker multi-stage images, Docker Compose |
-| AWS | ECR, EC2 + Auto Scaling, ALB, RDS, S3, CloudFront, CloudWatch |
+| Image registry | Docker Hub |
+| AWS | EC2 + Auto Scaling, ALB, RDS, S3, CloudFront, CloudWatch |
 
 ## API
 
@@ -32,7 +33,11 @@ Locally, `docker compose` reproduces the same shape: Nginx stands in for CloudFr
 |---|---|---|
 | `POST` | `/api/ping` | `{ message: "PONG", totalPings, totalPongs, servedBy, version, serverTime }` |
 | `GET` | `/api/stats` | same, without `message` |
+| `GET` | `/api/swagger-ui.html` | Swagger page: every endpoint, with *Try it out* |
+| `GET` | `/api/docs` | the same as OpenAPI JSON |
 | `GET` | `/actuator/health` | `UP` / `DOWN` (includes the database), used by Docker and the ALB |
+
+A new controller method appears in Swagger by itself; there is no list to maintain. `SWAGGER_ENABLED=false` switches both pages off.
 
 Errors are JSON: `503 { "error": "DATABASE_UNAVAILABLE", ... }` when the database is unreachable.
 
@@ -95,6 +100,7 @@ The backend reads everything from environment variables, so one image runs every
 | `INSTANCE_ID` | EC2 instance id, else host name | Shown as "served by" |
 | `APP_VERSION` | version from `pom.xml` | Shown as "version" |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | Only needed when the page is on another origin |
+| `SWAGGER_ENABLED` | `true` | Serve the Swagger page and the OpenAPI JSON |
 
 ## Roadmap
 
@@ -102,7 +108,7 @@ The backend reads everything from environment variables, so one image runs every
 - [x] Milestone 2 – Backend
 - [x] Milestone 3 – Local integration (run and verify)
 - [x] Milestone 4 – Docker Compose (run and verify)
-- [ ] Milestone 5 – AWS: ECR, RDS, EC2, ALB, Auto Scaling
-- [ ] Milestone 6 – S3 + CloudFront + HTTPS
-- [ ] Milestone 7 – Failure, scaling and rolling-deployment tests, CloudWatch
+- [x] Milestone 5 – AWS: RDS, EC2, ALB, Auto Scaling
+- [x] Milestone 6 – S3 + CloudFront + HTTPS
+- [x] Milestone 7 – Failure, scaling and rolling-deployment tests, CloudWatch
 - [ ] Milestone 8 – Demo

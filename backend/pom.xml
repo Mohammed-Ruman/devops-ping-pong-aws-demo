@@ -13,7 +13,7 @@
 
     <groupId>com.pingpong</groupId>
     <artifactId>ping-pong-backend</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <name>ping-pong-backend</name>
     <description>Ping Pong AWS deployment demo - REST API with a persistent counter</description>
 
@@ -21,6 +21,8 @@
         <java.version>21</java.version>
         <!-- Docker Engine 29+ refuses the API version older Testcontainers releases speak -->
         <testcontainers.version>1.21.4</testcontainers.version>
+        <!-- 2.6.x is the springdoc line built for Spring Boot 3.3 -->
+        <springdoc.version>2.6.0</springdoc.version>
     </properties>
 
     <dependencies>
@@ -35,6 +37,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
