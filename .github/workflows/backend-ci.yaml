@@ -1,0 +1,14 @@
+name: PingPong Backend CI
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Test Check
+      - run: echo "This is the test"
