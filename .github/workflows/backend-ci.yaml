@@ -11,4 +11,4 @@ jobs:
 
     steps:
       - name: Test Check
-      - run: echo "This is the test"
+        run: echo "This is the test"
