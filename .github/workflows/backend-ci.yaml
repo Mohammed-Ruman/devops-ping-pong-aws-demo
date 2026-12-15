@@ -1,4 +1,4 @@
-name: PingPong Backend CI
+name: PingPong Backend CI/CD
 
 on:
   push:
@@ -8,9 +8,14 @@ on:
       - 'backend/**'
       - '.github/workflows/backend-ci.yaml'
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.image.outputs.tag }}
 
     steps:
       - name: Check out the code
@@ -30,10 +35,13 @@ jobs:
 
       # One tag per commit, for example 1.2.0-a104f92, so an image is never overwritten
       - name: Choose the image tag
+        id: image
         working-directory: backend
         run: |
           VERSION=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
-          echo "IMAGE=mohammedruman25/ping-pong-backend:$VERSION-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          TAG="$VERSION-${GITHUB_SHA::7}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "IMAGE=mohammedruman25/ping-pong-backend:$TAG" >> "$GITHUB_ENV"
 
       - name: Build the Docker image
         run: docker build -t "$IMAGE" backend
@@ -48,3 +56,60 @@ jobs:
         run: |
           docker push "$IMAGE"
           echo "Pushed \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      id-token: write   # lets the job ask GitHub for the token AWS checks
+    # One rollout at a time: a second push waits for the first to finish
+    concurrency:
+      group: deploy-backend
+      cancel-in-progress: false
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+      PARAMETER: /pingpong/backend/image-tag
+      ASG: pingpong-asg
+
+    steps:
+      - name: Log in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-southeast-2
+
+      # Servers read this tag when they boot, so running servers are not affected yet
+      - name: Point new servers at the new image
+        id: tag
+        run: |
+          OLD=$(aws ssm get-parameter --name "$PARAMETER" --query Parameter.Value --output text)
+          echo "old=$OLD" >> "$GITHUB_OUTPUT"
+          aws ssm put-parameter --name "$PARAMETER" --value "$TAG" --overwrite
+          echo "Image tag changed from $OLD to $TAG"
+
+      - name: Replace the servers one at a time
+        run: |
+          ID=$(aws autoscaling start-instance-refresh \
+            --auto-scaling-group-name "$ASG" \
+            --preferences '{"MinHealthyPercentage":100,"MaxHealthyPercentage":150,"InstanceWarmup":360,"SkipMatching":false}' \
+            --query InstanceRefreshId --output text)
+          echo "Instance refresh $ID started"
+          while true; do
+            read -r STATUS PERCENT <<< "$(aws autoscaling describe-instance-refreshes \
+              --auto-scaling-group-name "$ASG" --instance-refresh-ids "$ID" \
+              --query 'InstanceRefreshes[0].[Status,PercentageComplete]' --output text)"
+            echo "$(date +%T)  $STATUS  $PERCENT%"
+            case "$STATUS" in
+              Successful) echo "Deployed \`$TAG\`" >> "$GITHUB_STEP_SUMMARY"; exit 0 ;;
+              Failed|Cancelled|RollbackFailed|RollbackSuccessful) exit 1 ;;
+            esac
+            sleep 20
+          done
+
+      # Servers started from now on boot the previous version again
+      - name: Put the old image tag back if the rollout failed
+        if: (failure() || cancelled()) && steps.tag.outputs.old != ''
+        run: |
+          aws ssm put-parameter --name "$PARAMETER" --value "${{ steps.tag.outputs.old }}" --overwrite
+          echo "Rollout failed, image tag set back to ${{ steps.tag.outputs.old }}. Check the servers in the Auto Scaling Group." >> "$GITHUB_STEP_SUMMARY"
