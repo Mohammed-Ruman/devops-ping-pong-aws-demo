@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getStats, ping } from './api.js';
 import Court from './components/Court.jsx';
-import Scoreboard from './components/Scoreboard.jsx';
-import ResultBanner from './components/ResultBanner.jsx';
 import PingButton from './components/PingButton.jsx';
+import Rallies from './components/Rallies.jsx';
+import Result from './components/Result.jsx';
+import Route from './components/Route.jsx';
+
+const RALLIES_SHOWN = 5;
 
 // A rally: idle -> serving (ball out, request sent) -> [waiting] -> returning | missed -> idle.
 // The ball only comes back once BOTH the outbound animation and the response are done,
@@ -13,7 +16,8 @@ export default function App() {
   const [stats, setStats] = useState(null);
   const [result, setResult] = useState(null);
   const [connection, setConnection] = useState('loading'); // loading | online | offline
-  const [hasPonged, setHasPonged] = useState(false);
+  const [rallies, setRallies] = useState([]);
+  const rallyCount = useRef(0);
   const rally = useRef({ outboundDone: false, outcome: null });
 
   useEffect(() => {
@@ -28,17 +32,21 @@ export default function App() {
   const finishRally = useCallback(() => {
     const { outboundDone, outcome } = rally.current;
     if (!outboundDone || !outcome) return;
+    let entry;
     if (outcome.ok) {
       const { data, ms } = outcome;
+      entry = { ok: true, servedBy: data.servedBy, version: data.version, ms };
       setStats({ totalPings: data.totalPings, totalPongs: data.totalPongs });
-      setResult({ kind: 'pong', servedBy: data.servedBy, version: data.version, ms });
       setConnection('online');
-      setHasPonged(true);
       setPhase('returning');
     } else {
-      setResult({ kind: 'miss', reason: outcome.reason });
+      entry = { ok: false, reason: outcome.reason };
       setPhase('missed');
     }
+    rallyCount.current += 1;
+    entry.id = rallyCount.current;
+    setResult(entry);
+    setRallies((previous) => [entry, ...previous].slice(0, RALLIES_SHOWN));
   }, []);
 
   const handlePing = () => {
@@ -67,32 +75,30 @@ export default function App() {
     }
   };
 
-  const busy = phase !== 'idle';
+  const server = rallies.find((rally) => rally.ok)?.servedBy;
 
   return (
     <div className="page">
-      <header className="hero">
-        <p className="eyebrow">AWS deployment demo</p>
-        <h1>
-          PING <span className="hero-arrow">↔</span> PONG
-        </h1>
-        <p className="subtitle">A little demo. A complete cloud deployment.</p>
+      <header className="top">
+        <p className="wordmark">Ping Pong</p>
+        <nav aria-label="Project links">
+          <a href="/api/swagger-ui.html">API docs</a>
+          <a href="https://github.com/Mohammed-Ruman/devops-ping-pong-aws-demo">Source code</a>
+        </nav>
       </header>
 
       <main>
-        <Scoreboard stats={stats} />
-        <Court phase={phase} onTravelEnd={handleTravelEnd} />
-        <ResultBanner phase={phase} result={result} connection={connection} />
-        <PingButton busy={busy} again={hasPonged} onPing={handlePing} />
+        <h1>Send a ping. See which server returns it.</h1>
+        <Court phase={phase} stats={stats} server={server} onTravelEnd={handleTravelEnd} />
+        <div className="below">
+          <div className="serve">
+            <PingButton busy={phase !== 'idle'} again={rallies.length > 0} onPing={handlePing} />
+            <Result phase={phase} result={result} connection={connection} />
+          </div>
+          <Rallies rallies={rallies} />
+        </div>
+        <Route />
       </main>
-
-      <footer className="stack">
-        {['React', 'Spring Boot', 'PostgreSQL', 'Docker', 'AWS'].map((tech) => (
-          <span key={tech} className="stack-pill">
-            {tech}
-          </span>
-        ))}
-      </footer>
     </div>
   );
 }
